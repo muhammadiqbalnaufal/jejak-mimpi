@@ -1,6 +1,4 @@
-// LANGKAH: hapus kotak contoh di bawah (dari "const firebaseConfig" sampai "};"),
-// lalu paste kotak firebaseConfig dari Firebase console di tempat yang sama.
-// Cukup bagian "const firebaseConfig = { ... };" aja, baris import-nya nggak usah.
+// Hapus semua isi file ini, terus tempel kotak firebaseConfig dari Firebase di sini.
 
 const firebaseConfig = {
   apiKey: "PASTE_DARI_FIREBASE",
@@ -10,6 +8,3 @@ const firebaseConfig = {
   messagingSenderId: "PASTE_DARI_FIREBASE",
   appId: "PASTE_DARI_FIREBASE"
 };
-
-// Jangan ubah baris di bawah ini.
-export { firebaseConfig };

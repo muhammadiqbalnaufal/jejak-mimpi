@@ -1,4 +1,3 @@
-import {firebaseConfig} from './config.js';
 import {initializeApp} from './vendor/firebase-app.js';
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut} from './vendor/firebase-auth.js';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,query,where,setDoc,deleteDoc,onSnapshot,writeBatch} from './vendor/firebase-firestore.js';
@@ -7,7 +6,17 @@ const gate=document.getElementById('gate');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=html=>{gate.innerHTML=`<div class="box"><img src="icons/icon-192.png" alt="">${html}</div>`;gate.hidden=false};
 
-if(!firebaseConfig?.apiKey||String(firebaseConfig.apiKey).startsWith('PASTE')){
+// config.js dibaca sebagai teks, jadi kotak dari Firebase bisa ditempel utuh, sama atau tanpa baris import-nya.
+const cfgText=await fetch('./config.js').then(r=>r.ok?r.text():'').catch(()=>'');
+const firebaseConfig={};
+for(const k of ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId']){
+  const m=cfgText.match(new RegExp('\\b'+k+'["\']?\\s*:\\s*["\']([^"\']+)["\']'));
+  if(m)firebaseConfig[k]=m[1];
+}
+
+if(!cfgText){
+  show('<h2>Jejak Mimpi</h2><p>Belum bisa kebuka, internetnya lagi putus. Coba lagi sebentar.</p><button class="btn" onclick="location.reload()">Coba lagi</button>');
+}else if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('PASTE')){
   show('<h2>Jejak Mimpi</h2><p>Aplikasinya udah siap, tinggal file config.js diisi pakai kotak firebaseConfig dari Firebase.</p>');
 }else{
   const app=initializeApp(firebaseConfig);
