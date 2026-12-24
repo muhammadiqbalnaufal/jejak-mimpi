@@ -201,7 +201,8 @@ function vDreams(){
       html+=`<div class="abody"><div class="two-col"><div><label for="gn-${gk}">Kondisi sekarang</label><textarea id="gn-${gk}" data-goal="${gk}" data-f="now" data-a="${esc(a.id)}" placeholder="Posisi lu sekarang di aspek ini">${esc(g.now)}</textarea></div>
        <div><label for="gw-${gk}">Kondisi diinginkan</label><textarea id="gw-${gk}" data-goal="${gk}" data-f="want" data-a="${esc(a.id)}" placeholder="Mimpinya mau kayak gimana">${esc(g.want)}</textarea></div></div>
        <div class="sec">Langkah & habit</div>${its.length?its.map(i=>`<div class="item"><span class="emo" style="width:34px;height:34px;font-size:16px">${i.type==='bad'?'🚫':i.type==='good'?'🔥':'👣'}</span><div class="t"><span>${esc(i.title)}</span><small>${TYPE[i.type]||'Langkah'}${i.type==='bad'?'':' · '+FREQ[i.freq||'d']}</small></div><button class="btn" data-act="edit" data-id="${esc(i.id)}">Ubah</button></div>`).join(''):'<p class="mute">Belum ada langkah buat aspek ini.</p>'}
-       <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" data-act="add" data-type="step" data-asp="${esc(a.id)}">+ Langkah</button><button class="btn" data-act="easp" data-id="${esc(a.id)}">✎ Ubah nama/emoji</button></div></div>`;
+       <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" data-act="add" data-type="step" data-asp="${esc(a.id)}">+ Langkah</button><button class="btn" data-act="saran" data-id="${esc(a.id)}">✨ Saranin langkah</button><button class="btn" data-act="easp" data-id="${esc(a.id)}">✎ Ubah nama/emoji</button></div>
+       <p class="mute ainote">✨ Pas dipencet, nama aspek dan dua tulisan di atas dikirim ke AI Google. Isinya bisa dibaca peninjau Google dan dipakai buat ngembangin produk mereka, jadi jangan tulis data pribadi atau hal sensitif.</p></div>`;
     }
     html+=`</div>`;
   }
@@ -293,7 +294,58 @@ function finishTimer(){
 
 /* ---------- modals ---------- */
 function openModal(html){$('#sheet').innerHTML=html;$('#modal').classList.add('open');setTimeout(()=>$('#sheet').querySelector('input,select,textarea')?.focus(),30)}
-function closeModal(){$('#modal').classList.remove('open');$('#sheet').innerHTML=''}
+function closeModal(){sarSeq++;$('#modal').classList.remove('open');$('#sheet').innerHTML=''}
+/* ---------- saran langkah dari AI ---------- */
+let sarSeq=0,sarHasil=[];
+const kata=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>2);
+const samar=t=>kata(t).length<2||kata(t).join('').length<6;
+function mirip(a,b){
+  const x=new Set(kata(a)),y=new Set(kata(b));if(!x.size||!y.size)return false;
+  let n=0;x.forEach(w=>{if(y.has(w))n++});
+  return n/Math.min(x.size,y.size)>=.75||n/new Set([...x,...y]).size>=.5;
+}
+const SAR_ERR={
+  offline:'Lagi offline. Saran langkah butuh internet, bagian lain tetep bisa dipakai.',
+  kuota:'Jatah gratis AI-nya lagi habis. Coba lagi nanti atau besok, bagian lain tetep jalan.',
+  sibuk:'AI Google lagi sibuk. Coba lagi sebentar.',
+  lama:'AI-nya kelamaan jawab. Coba lagi sebentar.',
+  izin:'Google belum bisa mastiin ini aplikasi kalian. Tutup aplikasinya, buka lagi, terus coba sekali lagi.',
+  ditolak:'AI-nya nggak mau jawab isian ini. Coba tulis dengan kata lain.',
+  gagal:'Sarannya gagal kebaca. Coba lagi sebentar.'};
+const sarKaki=`<p class="mute ainote">Saran AI bisa meleset, pilih yang masuk akal buat lu. Dilindungi reCAPTCHA, berlaku <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Kebijakan Privasi</a> dan <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Ketentuan</a> Google.</p>`;
+function sarPesan(a,judul,isi,ulang){
+  openModal(`<h3 style="margin:0 0 6px">${esc(judul)}</h3><p style="margin:0 0 14px">${esc(isi)}</p><div class="row" style="flex-wrap:wrap">${ulang?`<button class="btn pri" data-act="saran" data-id="${esc(a.id)}">Coba lagi</button>`:''}<button class="btn" data-act="close">Tutup</button></div>`);
+}
+async function saranin(aid){
+  const a=asp(aid),owner=S.prof;
+  if(!ready('goals')||!ready('items'))return;
+  const g=S.goals[owner+'_'+aid]||{},now=String(g.now||'').trim(),want=String(g.want||'').trim();
+  const kur=[samar(now)&&'Kondisi sekarang',samar(want)&&'Kondisi diinginkan'].filter(Boolean);
+  if(kur.length){sarPesan(a,'Ceritain dikit lagi ya',`${kur.join(' dan ')} masih kependekan buat dikasih saran. Tulis satu kalimat aja, misalnya "Baru olahraga kalau inget" terus "Rutin olahraga tiga kali sepekan".`);return}
+  if(!navigator.onLine){sarPesan(a,'Belum bisa ngasih saran',SAR_ERR.offline,true);return}
+  if(!USER?.suggest){sarPesan(a,'Belum bisa ngasih saran',SAR_ERR.gagal,true);return}
+  openModal(`<h3 style="margin:0 0 6px">✨ ${esc(a.emoji+' '+a.name)}</h3><p role="status" style="margin:0 0 14px">Lagi nyari langkah yang pas…</p><button class="btn" data-act="close">Batal</button>`);
+  const seq=++sarSeq;let r;
+  try{r=await USER.suggest({aspek:a.name,sekarang:now.slice(0,600),mimpi:want.slice(0,600)})}
+  catch(e){if(seq===sarSeq)sarPesan(a,'Belum bisa ngasih saran',SAR_ERR[e?.why]||(navigator.onLine?SAR_ERR.gagal:SAR_ERR.offline),true);return}
+  if(seq!==sarSeq)return;
+  const ada=itemsOf(owner).filter(i=>i.aspect===aid).map(i=>i.title);sarHasil=[];
+  for(const x of Array.isArray(r?.langkah)?r.langkah:[]){
+    const title=String(x?.judul||'').trim().replace(/\.$/,'').slice(0,80);if(!title||sarHasil.length>=5)continue;
+    if([...ada,...sarHasil.map(h=>h.title)].some(t=>mirip(t,title)))continue;
+    sarHasil.push({title,freq:FREQ[x.freq]?x.freq:'w',why:String(x.alasan||'').trim().slice(0,140)});
+  }
+  if(r?.status==='kurang'){sarPesan(a,'Ceritain dikit lagi ya',String(r.pertanyaan||'').trim().slice(0,300)||'Isiannya masih terlalu umum. Coba tulis lebih jelas kondisi sekarang dan yang diinginkan.');return}
+  if(!sarHasil.length){sarPesan(a,'Belum ada saran baru',ada.length?'Sarannya mirip sama langkah yang udah lu punya. Coba lagi, atau tulis kondisinya lebih detail.':SAR_ERR.gagal,true);return}
+  openModal(`<h3 style="margin:0 0 4px">✨ Saran buat ${esc(a.name)}</h3><p class="mute" style="margin:0 0 8px">Centang yang cocok. Yang nggak dicentang nggak disimpen.</p>
+   <form id="fsar" data-asp="${esc(aid)}" data-owner="${owner}">${sarHasil.map((h,i)=>`<label class="sar"><input type="checkbox" value="${i}"><span class="t"><b>${esc(h.title)}</b>${h.why?`<small>${esc(h.why)}</small>`:''}</span><span class="tag">${FREQ[h.freq]}</span></label>`).join('')}
+   <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn pri" type="submit" id="sargo" disabled>Tambahin</button><button class="btn" type="button" data-act="saran" data-id="${esc(aid)}">Cari lagi</button><button class="btn" type="button" data-act="close">Batal</button></div></form>${sarKaki}`);
+}
+document.addEventListener('change',e=>{
+  const f=e.target.closest?.('#fsar');if(!f)return;
+  const n=f.querySelectorAll('input:checked').length,b=$('#sargo');b.disabled=!n;b.textContent=n?`Tambahin ${n} langkah`:'Tambahin';
+});
+
 function itemModal(it,preset={}){
   const x=it||{type:preset.type||'step',aspect:preset.asp||aspects()[0].id,freq:'d',title:''};
   openModal(`<h3 style="margin:0 0 4px">${it?'Ubah':'Tambah'} ${TYPE[x.type]?.toLowerCase()||'langkah'}</h3><p class="mute" style="margin:0">Profil: ${PROF.find(p=>p.id===(it?it.owner:S.prof)).name}</p>
@@ -339,6 +391,14 @@ document.addEventListener('submit',e=>{
     const it={id,owner:old?old.owner:S.prof,type,aspect:$('#fi-a').value,title,freq:type==='bad'?'d':$('#fi-f').value,
       created:old?.created||(S.day<tk?S.day:tk),order:old?.order||Date.now()};
     S.items[id]=it;save('items/'+id,it);closeModal();render();toast('Kesimpen ✓');
+  }
+  if(f.id==='fsar'){
+    if(!ready('items'))return;
+    const pilih=[...f.querySelectorAll('input:checked')].map(x=>sarHasil[+x.value]).filter(Boolean);if(!pilih.length)return;
+    pilih.forEach((h,n)=>{const id=db.collection('items').doc().id;
+      const it={id,owner:f.dataset.owner,type:'step',aspect:f.dataset.asp,title:h.title,freq:h.freq,created:today(),order:Date.now()+n};
+      S.items[id]=it;save('items/'+id,it)});
+    closeModal();render();toast(`${pilih.length} langkah masuk ✓`);
   }
   if(f.id==='fasp'){
     if(!ready('config'))return;
@@ -388,6 +448,7 @@ document.addEventListener('click',e=>{
     case 'delitem':
       if(b.dataset.sure){if(!ready('items'))return;delete S.items[id];del('items/'+id);closeModal();render();toast('Dihapus')}
       else{b.dataset.sure=1;b.textContent='Yakin? Ketuk lagi'}break;
+    case 'saran':saranin(id);break;
     case 'easp':aspModal(aspects().find(a=>a.id===id));break;
     case 'addasp':aspModal(null);break;
     case 'delasp':{const x=$('#fa-del');if(x){x.hidden=false;x.scrollIntoView?.({block:'nearest'})}break}
@@ -411,6 +472,13 @@ addEventListener('hashchange',fromHash);
 if(TABS.some(t=>t.id===location.hash.slice(1)))S.tab=location.hash.slice(1);
 render();
 
+/* ---------- versi baru ---------- */
+const VERSI='3 · 24 Des 2026';
+if('serviceWorker' in navigator){
+  let ada=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!ada){ada=true;return}const b=$('#upd');if(b)b.hidden=false});
+}
+
 /* ---------- menu, backup ---------- */
 let installEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e});
 let USER=null;
@@ -421,7 +489,7 @@ function menuModal(){
    ${!installEv&&!standalone?'<p class="mute">Buat pasang: di Chrome pilih menu ⋮ lalu Install app / Tambahkan ke layar utama. Di iPhone: Safari, tombol Bagikan, Add to Home Screen.</p>':''}
    <button class="btn" data-act="export">💾 Simpan cadangan (file)</button>
    <label class="btn" style="display:block;font-weight:700;margin-top:8px;cursor:pointer">📥 Impor data dari file<input type="file" id="impfile" accept=".json,application/json" hidden></label>
-   <button class="btn" data-act="signout">↩ Keluar</button><button class="btn" data-act="close">Tutup</button></div>`);
+   <button class="btn" data-act="signout">↩ Keluar</button><button class="btn" data-act="close">Tutup</button><p class="mute" style="margin:12px 0 0">Versi ${VERSI}</p></div>`);
 }
 function exportData(){
   const docs={};

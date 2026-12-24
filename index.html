@@ -133,6 +133,16 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 #gate h2{font-size:30px;margin:14px 0 6px}
 #gate p{opacity:.85}
 #gate .btn{background:#fff;color:#0f5257;margin-top:10px}
+.ainote{font-size:12px;line-height:1.45;margin:10px 0 0}
+.ainote a{color:inherit}
+.sar{display:flex;align-items:flex-start;gap:12px;margin:0;padding:12px 4px;border-top:1px solid var(--line);font-size:16px;font-weight:400;cursor:pointer}
+.sar:first-child{border-top:0}
+.sar input{width:24px;height:24px;margin:0;accent-color:var(--acc);flex:none}
+.sar .t{flex:1;line-height:1.35}
+.sar b{font-weight:600}
+.sar small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+#upd{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:8;background:var(--ink);color:var(--bg);box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
+#upd[hidden]{display:none}
 .menu .btn{width:100%;text-align:start;margin-top:8px}
 </style>
 </head>
@@ -146,6 +156,7 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 <main><div class="wrap" id="main"></div></main>
 <nav class="tabs" aria-label="Menu"><div id="tabs"></div></nav>
 <div id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<button id="upd" class="btn" hidden onclick="location.reload()">Ada versi baru, ketuk buat muat ulang</button>
 <div id="toast" role="status"></div>
 <script src="app.js"></script>
 <script type="module" src="fb.js"></script>

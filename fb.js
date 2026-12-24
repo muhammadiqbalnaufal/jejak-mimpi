@@ -56,6 +56,7 @@ if(!cfgText){
     if(!u){signin();return}
     gate.hidden=true;
     window.JM.start(dbA,{email:u.email,name:u.displayName,
+      suggest:isi=>import('./ai.js').then(m=>m.saran(app,isi)),
       signOut:()=>signOut(auth).then(()=>location.reload()),
       denied:email=>show(`<h2>Belum diizinkan</h2><p>Akun ${esc(email)} belum masuk daftar di Rules Firestore. Tambahin emailnya di sana, terus buka ulang.</p><button class="btn" id="gout">Ganti akun</button>`)||document.getElementById('gout').addEventListener('click',()=>signOut(auth).then(()=>location.reload()))});
   });
