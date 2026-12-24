@@ -26,7 +26,11 @@ const DEF=[
  {id:'sosial',name:'Sosial',emoji:'🤝',color:'#2a9bb8'},
  {id:'bisnis',name:'Bisnis',emoji:'💼',color:'#5b6b7a'}];
 const FREQ={d:'Tiap hari',w:'1x sepekan',m:'1x sebulan'};
-const TYPE={step:'Langkah',good:'Habit baik',bad:'Habit buruk'};
+// Nama dan emoji buat jenis "step". Mau ganti sebutan, cukup dua baris ini; nilai "step" di data jangan diubah.
+const NAMA='To-do',IKON='📝';
+const nm=NAMA.toLowerCase();
+const TYPE={step:NAMA,good:'Habit baik',bad:'Habit buruk'};
+const TICON={step:IKON,good:'🔥',bad:'🚫'};
 const TABS=[{id:'hari-ini',ic:'✅',n:'Hari ini'},{id:'mimpi',ic:'🌙',n:'Mimpi'},{id:'habit',ic:'🔥',n:'Habit'},{id:'evaluasi',ic:'📋',n:'Evaluasi'},{id:'fokus',ic:'⏱',n:'Fokus'}];
 
 let store=null;try{store=window.localStorage}catch(e){}
@@ -123,9 +127,9 @@ function drawHeader(){
   const name=PROF.find(p=>p.id===S.prof).name;
   const ev=evalWeek(S.prof,K(wkStart(new Date())));
   let line;
-  if(pc===null)line='Belum ada langkah harian. Mulai dari tab Mimpi atau Habit.';
-  else if(pc===100)line='Semua langkah hari ini beres. Mantap!';
-  else line=`${its.length-done} langkah lagi buat hari ini.`;
+  if(pc===null)line=`Belum ada ${nm} harian. Mulai dari tab Mimpi atau Habit.`;
+  else if(pc===100)line=`Semua ${nm} hari ini beres. Mantap!`;
+  else line=`${its.length-done} ${nm} lagi buat hari ini.`;
   $('#hero').innerHTML=`<div class="ring" style="--p:${pc??0}"><div><span><b>${pc??0}%</b><small>hari ini</small></span></div></div>
    <div><h2>${S.prof==='bareng'?'Mimpi bareng':'Halo, '+esc(name)}</h2><p>${fmt(tk)}. ${line}${ev.pct!==null?' Pekan ini '+ev.pct+'%.':''}</p></div>`;
   $('#tabs').innerHTML=TABS.map(t=>`<button data-act="tab" data-id="${t.id}" ${t.id===S.tab?'aria-current="page"':''}><span>${t.ic}</span>${t.n}</button>`).join('');
@@ -161,14 +165,14 @@ function vToday(){
   const pc=dailyPct(S.prof,k);
   let html=`<div class="grid two"><div class="card">
    <div class="daynav"><button class="ib" data-act="dprev" aria-label="Hari sebelumnya">‹</button><strong>${k===tk?'Hari ini · ':''}${fmt(k)}</strong><button class="ib" data-act="dnext" ${k>=tk?'disabled':''} aria-label="Hari berikutnya">›</button></div>
-   <div class="row between"><h3>Checklist</h3><span class="mute">${pc===null?'':pc+'% langkah harian'}</span></div>`;
-  if(!list.length)html+=`<div class="empty">Belum ada langkah di profil ini.<br><br><button class="btn pri" data-act="add" data-type="step">+ Tambah langkah</button></div>`;
+   <div class="row between"><h3>Checklist</h3><span class="mute">${pc===null?'':pc+`% ${nm} harian`}</span></div>`;
+  if(!list.length)html+=`<div class="empty">Belum ada ${nm} di profil ini.<br><br><button class="btn pri" data-act="add" data-type="step">+ Tambah ${nm}</button></div>`;
   else{
     if(daily.length)html+=`<div class="sec">Harian</div>`+daily.map(i=>itemRow(i,k)).join('');
     if(other.length)html+=`<div class="sec">Pekanan & bulanan</div>`+other.map(i=>itemRow(i,k)).join('');
   }
   if(bads.length)html+=`<div class="sec">Habit buruk · centang kalau kepleset</div>`+bads.map(it=>{const on=doneOn(it,k),a=asp(it.aspect);return `<div class="item"><button class="chk slip ${on?'on':''}" data-act="tog" data-id="${esc(it.id)}" data-k="${k}" aria-pressed="${on}" aria-label="Kepleset ${esc(it.title)}">${on?'✕':''}</button><div class="t"><span>${esc(it.title)}</span><small>${a.emoji} ${esc(a.name)}</small></div><span class="tag">${streak(it).n} hari bersih</span></div>`}).join('');
-  html+=`<div style="margin-top:12px"><button class="btn ghost" data-act="add" data-type="step">+ Tambah langkah atau habit</button></div></div>`;
+  html+=`<div style="margin-top:12px"><button class="btn ghost" data-act="add" data-type="step">+ Tambah ${nm} atau habit</button></div></div>`;
   html+=trendCard()+`</div>`;
   return html;
 }
@@ -194,14 +198,14 @@ function vDreams(){
   for(const a of aspects()){
     const g=S.goals[S.prof+'_'+a.id]||{},its=itemsOf(S.prof).filter(i=>i.aspect===a.id),r=ev.res[a.id];
     const pc=r&&r.exp?Math.round(r.done/r.exp*100):null,open=S.open.has(a.id);
-    html+=`<div class="asp" style="--c:${a.color}"><button data-act="open" data-id="${esc(a.id)}" aria-expanded="${open}"><span class="emo">${esc(a.emoji)}</span><span class="nm">${esc(a.name)}<small>${its.length} langkah${g.want?' · '+esc(g.want.slice(0,48))+(g.want.length>48?'…':''):''}</small></span>
+    html+=`<div class="asp" style="--c:${a.color}"><button data-act="open" data-id="${esc(a.id)}" aria-expanded="${open}"><span class="emo">${esc(a.emoji)}</span><span class="nm">${esc(a.name)}<small>${its.length} ${nm}${g.want?' · '+esc(g.want.slice(0,48))+(g.want.length>48?'…':''):''}</small></span>
      ${pc===null?'':`<span class="meter"><i style="width:${pc}%"></i></span><b style="width:44px;text-align:end">${pc}%</b>`}<span aria-hidden="true">${open?'▴':'▾'}</span></button>`;
     if(open){
       const gk=esc(S.prof+'_'+a.id);
       html+=`<div class="abody"><div class="two-col"><div><label for="gn-${gk}">Kondisi sekarang</label><textarea id="gn-${gk}" data-goal="${gk}" data-f="now" data-a="${esc(a.id)}" placeholder="Posisi lu sekarang di aspek ini">${esc(g.now)}</textarea></div>
        <div><label for="gw-${gk}">Kondisi diinginkan</label><textarea id="gw-${gk}" data-goal="${gk}" data-f="want" data-a="${esc(a.id)}" placeholder="Mimpinya mau kayak gimana">${esc(g.want)}</textarea></div></div>
-       <div class="sec">Langkah & habit</div>${its.length?its.map(i=>`<div class="item"><span class="emo" style="width:34px;height:34px;font-size:16px">${i.type==='bad'?'🚫':i.type==='good'?'🔥':'👣'}</span><div class="t"><span>${esc(i.title)}</span><small>${TYPE[i.type]||'Langkah'}${i.type==='bad'?'':' · '+FREQ[i.freq||'d']}</small></div><button class="btn" data-act="edit" data-id="${esc(i.id)}">Ubah</button></div>`).join(''):'<p class="mute">Belum ada langkah buat aspek ini.</p>'}
-       <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" data-act="add" data-type="step" data-asp="${esc(a.id)}">+ Langkah</button><button class="btn" data-act="saran" data-id="${esc(a.id)}">✨ Saranin langkah</button><button class="btn" data-act="easp" data-id="${esc(a.id)}">✎ Ubah nama/emoji</button></div>
+       <div class="sec">${NAMA} & habit</div>${its.length?its.map(i=>`<div class="item"><span class="emo" style="width:34px;height:34px;font-size:16px">${TICON[i.type]||IKON}</span><div class="t"><span>${esc(i.title)}</span><small>${TYPE[i.type]||NAMA}${i.type==='bad'?'':' · '+FREQ[i.freq||'d']}</small></div><button class="btn" data-act="edit" data-id="${esc(i.id)}">Ubah</button></div>`).join(''):`<p class="mute">Belum ada ${nm} buat aspek ini.</p>`}
+       <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" data-act="add" data-type="step" data-asp="${esc(a.id)}">+ ${NAMA}</button><button class="btn" data-act="saran" data-id="${esc(a.id)}">✨ Saranin ${nm}</button><button class="btn" data-act="easp" data-id="${esc(a.id)}">✎ Ubah nama/emoji</button></div>
        <p class="mute ainote">✨ Pas dipencet, nama aspek dan dua tulisan di atas dikirim ke AI Google. Isinya bisa dibaca peninjau Google dan dipakai buat ngembangin produk mereka, jadi jangan tulis data pribadi atau hal sensitif.</p></div>`;
     }
     html+=`</div>`;
@@ -253,7 +257,7 @@ function vEval(){
   return `<div class="grid two"><div class="card">
    <div class="daynav"><button class="ib" data-act="wprev" aria-label="Pekan sebelumnya">‹</button><strong>${s.getDate()} ${BLN[s.getMonth()]} – ${e.getDate()} ${BLN[e.getMonth()]}</strong><button class="ib" data-act="wnext" ${cur?'disabled':''} aria-label="Pekan berikutnya">›</button></div>
    <div class="row" style="gap:14px;margin:6px 0 12px"><span class="big">${ev.pct===null?'-':ev.pct+'%'}</span><span class="mute">capaian Senin–Ahad${ev.focus?`<br>⏱ fokus ${Math.floor(ev.focus/60)}j ${ev.focus%60}m`:''}</span></div>
-   ${bars||'<p class="mute">Belum ada langkah yang kehitung pekan ini.</p>'}
+   ${bars||`<p class="mute">Belum ada ${nm} yang kehitung pekan ini.</p>`}
    ${ev.slips.length?`<div class="sec">Kepleset</div><p style="margin:0">${ev.slips.map(([i,c])=>esc(i.title)+' '+c+'x').join(', ')}</p>`:''}
    <div class="sec">Catatan evaluasi Ahad</div>
    <label for="ew-${ek}">Yang berhasil</label><textarea id="ew-${ek}" data-ev="${ek}" data-f="win">${esc(n.win)}</textarea>
@@ -295,7 +299,7 @@ function finishTimer(){
 /* ---------- modals ---------- */
 function openModal(html){$('#sheet').innerHTML=html;$('#modal').classList.add('open');setTimeout(()=>$('#sheet').querySelector('input,select,textarea')?.focus(),30)}
 function closeModal(){sarSeq++;$('#modal').classList.remove('open');$('#sheet').innerHTML=''}
-/* ---------- saran langkah dari AI ---------- */
+/* ---------- saran dari AI ---------- */
 let sarSeq=0,sarHasil=[],sarStok={kunci:'',antre:[],lihat:[]};// stok: saran yang belum ditampilin, biar "Cari lagi" nggak ngulang dan hemat jatah
 const kata=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>2);
 const samar=t=>kata(t).length<2||kata(t).join('').length<6;
@@ -305,7 +309,7 @@ function mirip(a,b){
   return n/Math.min(x.size,y.size)>=.75||n/new Set([...x,...y]).size>=.5;
 }
 const SAR_ERR={
-  offline:'Lagi offline. Saran langkah butuh internet, bagian lain tetep bisa dipakai.',
+  offline:`Lagi offline. Saran ${nm} butuh internet, bagian lain tetep bisa dipakai.`,
   kuota:'Jatah gratis AI-nya lagi habis. Coba lagi nanti atau besok, bagian lain tetep jalan.',
   sibuk:'AI Google lagi sibuk. Coba lagi sebentar.',
   lama:'AI-nya kelamaan jawab. Coba lagi sebentar.',
@@ -328,9 +332,9 @@ async function saranin(aid,lagi){
   if(sarStok.antre.length>=3){sarTampil(a,owner,pilih);return}
   if(!navigator.onLine){sarPesan(a,'Belum bisa ngasih saran',SAR_ERR.offline,true);return}
   if(!USER?.suggest){sarPesan(a,'Belum bisa ngasih saran',SAR_ERR.gagal,true);return}
-  openModal(`<h3 style="margin:0 0 6px">✨ ${esc(a.emoji+' '+a.name)}</h3><p role="status" style="margin:0 0 14px">Lagi nyari langkah yang pas…</p><button class="btn" data-act="close">Batal</button>`);
+  openModal(`<h3 style="margin:0 0 6px">✨ ${esc(a.emoji+' '+a.name)}</h3><p role="status" style="margin:0 0 14px">Lagi nyari ${nm} yang pas…</p><button class="btn" data-act="close">Batal</button>`);
   const seq=++sarSeq;let r;
-  try{r=await USER.suggest({aspek:a.name,sekarang:now.slice(0,600),mimpi:want.slice(0,600)})}
+  try{r=await USER.suggest({istilah:nm,aspek:a.name,sekarang:now.slice(0,600),mimpi:want.slice(0,600)})}
   catch(e){if(seq===sarSeq)sarPesan(a,'Belum bisa ngasih saran',SAR_ERR[e?.why]||(navigator.onLine?SAR_ERR.gagal:SAR_ERR.offline),true);return}
   if(seq!==sarSeq)return;
   const semua=[];
@@ -340,7 +344,7 @@ async function saranin(aid,lagi){
     semua.push({title,freq:FREQ[x.freq]?x.freq:'w',why:String(x.alasan||'').trim().slice(0,140)});
   }
   if(r?.status==='kurang'){sarPesan(a,'Ceritain dikit lagi ya',String(r.pertanyaan||'').trim().slice(0,300)||'Isiannya masih terlalu umum. Coba tulis lebih jelas kondisi sekarang dan yang diinginkan.');return}
-  if(!semua.length&&!sarStok.antre.length){sarPesan(a,'Belum ada saran baru',ada.length?'Sarannya mirip sama langkah yang udah lu punya. Coba lagi, atau tulis kondisinya lebih detail.':SAR_ERR.gagal,true);return}
+  if(!semua.length&&!sarStok.antre.length){sarPesan(a,'Belum ada saran baru',ada.length?`Sarannya mirip sama ${nm} yang udah lu punya. Coba lagi, atau tulis kondisinya lebih detail.`:SAR_ERR.gagal,true);return}
   const baru=semua.filter(h=>![...sarStok.lihat,...sarStok.antre.map(x=>x.title)].some(t=>mirip(t,h.title)));
   if(baru.length||sarStok.antre.length)sarStok.antre.push(...baru);else sarStok={kunci,antre:semua.filter(h=>!pilih.some(p=>mirip(p.title,h.title))),lihat:[]};
   sarTampil(a,owner,pilih);
@@ -349,16 +353,26 @@ function sarTampil(a,owner,pilih){
   const aid=a.id,muncul=sarStok.antre.splice(0,5);sarStok.lihat.push(...muncul.map(h=>h.title));sarHasil=[...pilih,...muncul];
   openModal(`<h3 style="margin:0 0 4px">✨ Saran buat ${esc(a.name)}</h3><p class="mute" style="margin:0 0 8px">Centang yang cocok. Yang nggak dicentang nggak disimpen.</p>
    <form id="fsar" data-asp="${esc(aid)}" data-owner="${owner}">${sarHasil.map((h,i)=>`<label class="sar"><input type="checkbox" value="${i}"${h.on?' checked':''}><span class="t"><b>${esc(h.title)}</b>${h.why?`<small>${esc(h.why)}</small>`:''}</span><span class="tag">${FREQ[h.freq]}</span></label>`).join('')}
-   <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn pri" type="submit" id="sargo"${pilih.length?'':' disabled'}>${pilih.length?`Tambahin ${pilih.length} langkah`:'Tambahin'}</button><button class="btn" type="button" data-act="saranlagi" data-id="${esc(aid)}">Cari lagi</button><button class="btn" type="button" data-act="close">Batal</button></div></form>${sarKaki}`);
+   <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn pri" type="submit" id="sargo"></button><button class="btn" type="button" data-act="saranlagi" data-id="${esc(aid)}">Cari lagi</button><button class="btn" type="button" data-act="close">Batal</button></div><p id="sarhint" role="status"></p></form>${sarKaki}`);
+  sarTombol();
+}
+// Belum ada centang: tombolnya redup dan nulis "Centang dulu". Pakai aria-disabled, bukan disabled, biar pas ketekan masih bisa ngasih petunjuk.
+function sarTombol(){
+  const n=document.querySelectorAll('#fsar input:checked').length,b=$('#sargo');if(!b)return;
+  b.setAttribute('aria-disabled',n?'false':'true');b.textContent=n?`Tambahin ${n} ${nm}`:'Centang dulu';
+  $('#sarhint').style.visibility=n?'hidden':'';// tempatnya dibiarin, biar daftarnya nggak geser pas dicentang
+}
+function sarIngetin(f){
+  $('#sarhint').textContent=`☝️ Centang dulu ${nm} yang lu mau di atas, baru bisa ditambahin.`;$('#sarhint').scrollIntoView?.({block:'nearest'});
+  f.classList.remove('colek');void f.offsetWidth;f.classList.add('colek');
 }
 document.addEventListener('change',e=>{
-  const f=e.target.closest?.('#fsar');if(!f)return;
-  const n=f.querySelectorAll('input:checked').length,b=$('#sargo');b.disabled=!n;b.textContent=n?`Tambahin ${n} langkah`:'Tambahin';
+  if(e.target.closest?.('#fsar'))sarTombol();
 });
 
 function itemModal(it,preset={}){
   const x=it||{type:preset.type||'step',aspect:preset.asp||aspects()[0].id,freq:'d',title:''};
-  openModal(`<h3 style="margin:0 0 4px">${it?'Ubah':'Tambah'} ${TYPE[x.type]?.toLowerCase()||'langkah'}</h3><p class="mute" style="margin:0">Profil: ${PROF.find(p=>p.id===(it?it.owner:S.prof)).name}</p>
+  openModal(`<h3 style="margin:0 0 4px">${it?'Ubah':'Tambah'} ${(TYPE[x.type]||NAMA).toLowerCase()}</h3><p class="mute" style="margin:0">Profil: ${PROF.find(p=>p.id===(it?it.owner:S.prof)).name}</p>
    <form id="fitem" data-id="${it?esc(it.id):''}">
    <label for="fi-t">Nama</label><input type="text" id="fi-t" required maxlength="80" value="${esc(x.title)}" placeholder="Contoh: Tilawah 1 halaman">
    <label for="fi-y">Jenis</label><select id="fi-y">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}" ${x.type===k?'selected':''}>${v}</option>`).join('')}</select>
@@ -375,7 +389,7 @@ function aspModal(a){
    <label>Warna</label><div class="sw" id="fa-c" data-c="${esc(x.color)}">${COLORS.map(c=>`<button type="button" data-act="pickc" data-c="${c}" style="background:${c}" aria-pressed="${c===x.color}" aria-label="Warna ${c}"></button>`).join('')}</div>
    <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn pri" type="submit">Simpan</button><button class="btn" type="button" data-act="close">Batal</button>${a&&aspects().length>1?`<span style="flex:1"></span><button class="btn danger" type="button" data-act="delasp">Hapus aspek</button>`:''}</div>
    ${a?`<div id="fa-del" hidden style="margin-top:14px;padding:12px;border-radius:12px;background:var(--accs)">
-     <p style="margin:0 0 6px">${(()=>{const n=Object.values(S.items).filter(i=>i.aspect===a.id).length;return n?`Ada ${n} langkah/habit (semua profil) di aspek ini. Pindahin ke:`:'Aspek ini belum punya langkah.'})()}</p>
+     <p style="margin:0 0 6px">${(()=>{const n=Object.values(S.items).filter(i=>i.aspect===a.id).length;return n?`Ada ${n} ${nm}/habit (semua profil) di aspek ini. Pindahin ke:`:`Aspek ini belum punya ${nm}.`})()}</p>
      <select id="fa-to" aria-label="Pindahin ke aspek">${aspects().filter(o=>o.id!==a.id).map(o=>`<option value="${esc(o.id)}">${esc(o.emoji+' '+o.name)}</option>`).join('')}</select>
      <p class="mute" style="margin:8px 0">Catatan kondisi sekarang & diinginkan di aspek ini ikut kehapus.</p>
      <button class="btn danger" type="button" data-act="delasp2" data-id="${esc(a.id)}" style="border:1px solid var(--bad)">Ya, hapus aspek ini</button></div>`:''}</form>`);
@@ -403,12 +417,12 @@ document.addEventListener('submit',e=>{
     S.items[id]=it;save('items/'+id,it);closeModal();render();toast('Kesimpen ✓');
   }
   if(f.id==='fsar'){
+    const pilih=[...f.querySelectorAll('input:checked')].map(x=>sarHasil[+x.value]).filter(Boolean);if(!pilih.length){sarIngetin(f);return}
     if(!ready('items'))return;
-    const pilih=[...f.querySelectorAll('input:checked')].map(x=>sarHasil[+x.value]).filter(Boolean);if(!pilih.length)return;
     pilih.forEach((h,n)=>{const id=db.collection('items').doc().id;
       const it={id,owner:f.dataset.owner,type:'step',aspect:f.dataset.asp,title:h.title,freq:h.freq,created:today(),order:Date.now()+n};
       S.items[id]=it;save('items/'+id,it)});
-    closeModal();render();toast(`${pilih.length} langkah masuk ✓`);
+    closeModal();render();toast(`${pilih.length} ${nm} masuk ✓`);
   }
   if(f.id==='fasp'){
     if(!ready('config'))return;
@@ -484,7 +498,7 @@ if(TABS.some(t=>t.id===location.hash.slice(1)))S.tab=location.hash.slice(1);
 render();
 
 /* ---------- versi baru ---------- */
-const VERSI='4 · 24 Des 2026';
+const VERSI='5 · 24 Des 2026';
 if('serviceWorker' in navigator){
   let ada=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!ada){ada=true;return}const b=$('#upd');if(b)b.hidden=false});

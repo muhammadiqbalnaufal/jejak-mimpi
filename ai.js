@@ -1,5 +1,5 @@
-// Saran langkah pakai Gemini lewat Firebase AI Logic (paket gratis).
-// File ini baru dimuat pas tombol "Saranin langkah" dipencet, jadi bagian lain aplikasi nggak bergantung ke sini.
+// Saran pakai Gemini lewat Firebase AI Logic (paket gratis).
+// File ini baru dimuat pas tombol "Saranin" dipencet, jadi bagian lain aplikasi nggak bergantung ke sini.
 import {getAI,getGenerativeModel,GoogleAIBackend,Schema} from './vendor/firebase-ai.js';
 import {initializeAppCheck,ReCaptchaEnterpriseProvider} from './vendor/firebase-app-check.js';
 
@@ -38,7 +38,7 @@ const gagal=(why,e)=>Object.assign(new Error(why),{why,asal:e});
 const status=e=>e?.customErrorData?.status||0;
 const bersih=s=>String(s??'').replace(/[<>]/g,' ').trim();
 
-export async function saran(app,{aspek,sekarang,mimpi}){
+export async function saran(app,{istilah='langkah',aspek,sekarang,mimpi}){
   if(!ai){
     initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(SITE_KEY),isTokenAutoRefreshEnabled:false});
     ai=getAI(app,{backend:new GoogleAIBackend(),useLimitedUseAppCheckTokens:true});
@@ -48,7 +48,7 @@ export async function saran(app,{aspek,sekarang,mimpi}){
   for(const model of MODELS){
     let teks;
     try{
-      const m=getGenerativeModel(ai,{model,systemInstruction:ATURAN,
+      const m=getGenerativeModel(ai,{model,systemInstruction:ATURAN+`\n- Di alasan dan pertanyaan, sebut langkah-langkah itu "${istilah}", jangan pakai kata "langkah".`,
         generationConfig:{responseMimeType:'application/json',responseSchema:BENTUK,temperature:0.8}},{timeout:15000});
       teks=(await m.generateContent(isi)).response.text();
     }catch(e){
