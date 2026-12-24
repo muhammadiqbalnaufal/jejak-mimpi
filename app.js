@@ -95,6 +95,8 @@ function streak(it){
 /* ---------- saving ---------- */
 function save(path,data){
   if(!db){toast('Belum nyambung ke penyimpanan.');return}
+  // Firestore nolak isian undefined, jadi dibuang dulu.
+  data=JSON.parse(JSON.stringify(data));
   db.doc(path).set(data).catch(e=>toast(e?.code==='permission-denied'?'Akun ini belum diizinkan nyimpen.':e?.code==='resource-exhausted'?'Kuota gratis hari ini habis, coba lagi besok.':'Gagal nyimpen, coba lagi bentar.'));
 }
 function ready(col){if(!db){toast('Belum nyambung ke penyimpanan.');return false}if(!S.loaded[col]){toast('Bentar, data lagi dimuat…');return false}return true}
@@ -471,7 +473,7 @@ window.JM={start(dbA,user){
   const ok=()=>render();
   db.doc('config/aspects').onSnapshot(s=>{const l=s.exists?s.data().list:null;S.aspects=Array.isArray(l)?l.map(a=>({...a})):null;mark('config',s);ok()},fail);
   const coll=(name,target,q)=>(q||db.collection(name)).onSnapshot(s=>{
-    for(const c of s.docChanges()){if(c.type==='removed')delete S[target][c.doc.id];else S[target][c.doc.id]={...c.doc.data(),id:target==='items'?c.doc.id:c.doc.data().id}}
+    for(const c of s.docChanges()){if(c.type==='removed')delete S[target][c.doc.id];else S[target][c.doc.id]=target==='items'?{...c.doc.data(),id:c.doc.id}:{...c.doc.data()}}
     mark(name,s);ok()},fail);
   coll('items','items');coll('goals','goals');coll('evals','evals');
   coll('days','days',db.collection('days').where('date','>=',K(add(new Date(),-400))));

@@ -22,8 +22,8 @@ if(!cfgText){
   const app=initializeApp(firebaseConfig);
   const auth=getAuth(app);
   let fs;
-  try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
-  catch(e){fs=initializeFirestore(app,{})}
+  try{fs=initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
+  catch(e){fs=initializeFirestore(app,{ignoreUndefinedProperties:true})}
 
   const wrap=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
   const q=ref=>({
