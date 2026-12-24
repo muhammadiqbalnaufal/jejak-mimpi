@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jejak Mimpi</title>
+<meta name="description" content="Pelacak mimpi dan kebiasaan berdua.">
+<meta name="theme-color" content="#0f5257">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jejak Mimpi">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef4f3,#091416);--card:light-dark(#fff,#112225);--ink:light-dark(#0f2729,#e4efee);
+--mute:light-dark(#587072,#8fa6a6);--line:light-dark(#d8e5e3,#21393c);--soft:light-dark(#e2f0ed,#163033);
+--band:light-dark(#0f5257,#0b3d41);--acc:#ff6a3d;--accs:light-dark(#ffe3d9,#4a2418);--ok:#1f9d6b;--bad:#e0473a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:18px 16px 26px}
+.wrap{max-width:1040px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em}
+.pills{display:flex;gap:6px;background:rgba(255,255,255,.12);padding:4px;border-radius:999px}
+.pills button{color:#fff;padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px;min-height:40px}
+.pills button[aria-pressed=true]{background:#fff;color:#0f5257}
+.hero{display:flex;align-items:center;gap:22px;margin-top:22px;flex-wrap:wrap}
+.ring{--p:0;width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),rgba(255,255,255,.16) 0);display:grid;place-items:center;flex:none}
+.ring div{width:118px;height:118px;border-radius:50%;background:var(--band);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:40px;font-weight:800;display:block}
+.ring small{font-size:13px;opacity:.8}
+.hero h2{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+.hero p{margin:0;opacity:.85;max-width:46ch}
+.status{font-size:13px;margin-top:12px;opacity:.85}
+main{padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid.two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h3{margin:0 0 10px;font-size:18px;font-weight:700}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.mute{color:var(--mute);font-size:14px}
+.daynav{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.daynav strong{flex:1;text-align:center;font-size:16px}
+.ib{width:44px;height:44px;border-radius:12px;background:var(--soft);font-size:18px;font-weight:700;flex:none}
+.ib:disabled{opacity:.35;cursor:default}
+.item{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.chk{width:34px;height:34px;border-radius:10px;border:2px solid var(--c,var(--line));flex:none;display:grid;place-items:center;font-weight:800;color:#fff}
+.chk.on{background:var(--c,var(--ok));border-color:var(--c,var(--ok))}
+.chk.slip.on{background:var(--bad);border-color:var(--bad)}
+.item .t{flex:1;line-height:1.3}
+.item .t small{display:block;color:var(--mute);font-size:13px}
+.item.done .t span{text-decoration:line-through;opacity:.6}
+.tag{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.okt{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.btn{min-height:44px;padding:10px 16px;border-radius:12px;font-weight:700;background:var(--soft)}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.ghost{background:none;border:1px dashed var(--line);width:100%;color:var(--mute)}
+.btn.danger{background:none;color:var(--bad)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:140px;margin-top:8px}
+.bars div{flex:1;background:var(--soft);border-radius:4px 4px 0 0;position:relative;min-height:3px}
+.bars div.v{background:var(--band)}
+.bars div.td{background:var(--acc)}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.asp{border-radius:18px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.asp>button{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:start;min-height:64px}
+.emo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.asp .nm{flex:1;font-weight:700}
+.asp .nm small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.meter{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;width:70px;flex:none}
+.meter i{display:block;height:100%;background:var(--c,var(--band))}
+.abody{padding:0 16px 16px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+textarea,input[type=text],select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+textarea{min-height:72px;resize:vertical}
+.two-col{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.two-col{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hm{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto;padding-bottom:4px}
+.hm button{width:16px;height:16px;border-radius:4px;background:var(--soft);padding:0}
+.hm button.on{background:var(--ok)}
+.hm button.sl{background:var(--bad)}
+.hm button.pre{opacity:.35}
+.hm button:disabled{opacity:.15;cursor:default}
+.hm button.today{outline:2px solid var(--acc);outline-offset:1px}
+.streak{font-size:28px;font-weight:800;line-height:1}
+.hab{display:grid;gap:12px}
+.tbar{display:flex;align-items:center;gap:10px;margin:6px 0}
+.tbar .lb{width:46%;display:flex;gap:8px;align-items:center;font-size:15px}
+.tbar .tr{flex:1;height:14px;background:var(--soft);border-radius:9px;overflow:hidden}
+.tbar .tr i{display:block;height:100%;background:var(--c)}
+.tbar b{width:48px;text-align:end;font-size:15px}
+.big{font-size:48px;font-weight:800;line-height:1}
+.report{font-family:inherit;font-size:14px;min-height:240px;white-space:pre}
+.timer{display:grid;place-items:center;gap:16px;padding:10px 0}
+.tring{--p:0;width:min(78vw,280px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--soft) 0);display:grid;place-items:center}
+.tring div{width:84%;aspect-ratio:1;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:clamp(44px,12vw,64px);font-weight:800;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chips button{min-height:44px;padding:8px 16px;border-radius:999px;background:var(--soft);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--band);color:#fff}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+nav.tabs div{display:flex;max-width:640px;width:100%}
+nav.tabs button{flex:1;min-height:64px;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--mute);padding:6px 2px}
+nav.tabs button span{font-size:20px;line-height:1}
+nav.tabs button[aria-current=page]{color:var(--acc)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#modal.open{display:flex}
+#modal .sheet{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 16px 24px;max-height:90vh;overflow:auto}
+@media(min-width:640px){#modal{align-items:center}#modal .sheet{border-radius:20px}}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:36px;height:36px;border-radius:50%;border:3px solid transparent}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw}
+#toast.show{opacity:1}
+.empty{text-align:center;padding:20px 8px;color:var(--mute)}
+.sec{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.hbtn{color:#fff;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.12);font-size:20px;flex:none}
+#gate{position:fixed;inset:0;background:var(--band);color:#fff;z-index:20;display:grid;place-items:center;padding:24px;text-align:center}
+#gate[hidden]{display:none}
+#gate .box{max-width:380px}
+#gate img{width:96px;height:96px;border-radius:24px}
+#gate h2{font-size:30px;margin:14px 0 6px}
+#gate p{opacity:.85}
+#gate .btn{background:#fff;color:#0f5257;margin-top:10px}
+.menu .btn{width:100%;text-align:start;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="gate"><div class="box"><img src="icons/icon-192.png" alt=""><h2>Jejak Mimpi</h2><p>Lagi nyiapin…</p></div></div>
+<header><div class="wrap">
+  <div class="top"><h1>Jejak Mimpi</h1><div class="row"><div class="pills" id="pills" role="group" aria-label="Profil"></div><button class="hbtn" data-act="menu" aria-label="Menu akun">☰</button></div></div>
+  <div class="hero" id="hero"></div>
+  <div class="status" id="status">Lagi nyambung ke data…</div>
+</div></header>
+<main><div class="wrap" id="main"></div></main>
+<nav class="tabs" aria-label="Menu"><div id="tabs"></div></nav>
+<div id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+<script type="module" src="fb.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
