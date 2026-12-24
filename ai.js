@@ -48,7 +48,7 @@ export async function saran(app,{istilah='langkah',aspek,sekarang,mimpi}){
   for(const model of MODELS){
     let teks;
     try{
-      const m=getGenerativeModel(ai,{model,systemInstruction:ATURAN+`\n- Di alasan dan pertanyaan, sebut langkah-langkah itu "${istilah}", jangan pakai kata "langkah".`,
+      const m=getGenerativeModel(ai,{model,systemInstruction:ATURAN+`\n- alasan langsung nyebut manfaatnya, misalnya "Biar lu makin luwes ngobrol." Jangan dibuka dengan "Langkah ini" atau "${istilah} ini".\n- Di alasan dan pertanyaan jangan pakai kata "langkah". Kalau memang perlu nyebut, pakai "${istilah}".`,
         generationConfig:{responseMimeType:'application/json',responseSchema:BENTUK,temperature:0.8}},{timeout:15000});
       teks=(await m.generateContent(isi)).response.text();
     }catch(e){
