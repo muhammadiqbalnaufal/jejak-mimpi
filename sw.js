@@ -1,5 +1,5 @@
 // Naikkan versi ini tiap kali file aplikasi diganti, biar HP ngambil yang baru.
-const V='jejak-mimpi-v3';
+const V='jejak-mimpi-v4';
 const SHELL=['./','./index.html','./app.js','./fb.js','./ai.js','./config.js','./manifest.webmanifest',
   './icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png',
   './vendor/firebase-app.js','./vendor/firebase-auth.js','./vendor/firebase-firestore.js','./vendor/firebase-ai.js','./vendor/firebase-app-check.js'];

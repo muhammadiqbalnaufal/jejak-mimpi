@@ -5,13 +5,13 @@ import {initializeAppCheck,ReCaptchaEnterpriseProvider} from './vendor/firebase-
 
 // Kunci situs reCAPTCHA. Ini memang publik (kelihatan di halaman) dan cuma jalan di domain aplikasi ini.
 const SITE_KEY='6LfR2U8uAAAAAB1G2AIOa_OlbOO6ni4UaB1p2ABS';
-// Dicoba berurutan. Kalau yang pertama habis jatah atau nggak ada, pindah ke berikutnya.
-const MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite'];
+// Dicoba berurutan. Kalau yang pertama habis jatah, kelamaan, atau nggak ada, pindah ke berikutnya.
+const MODELS=['gemini-3.5-flash-lite','gemini-3.8-flash'];
 
 const ATURAN=`Kamu pendamping kebiasaan di aplikasi pelacak mimpi dan kebiasaan. Tugasmu ngasih langkah kecil supaya orang bisa pindah dari kondisi sekarang ke kondisi yang diinginkan di satu aspek hidup.
 
 Aturan langkah:
-- Kasih 6 langkah yang beda satu sama lain, dari yang paling gampang dimulai.
+- Kasih 10 langkah yang idenya beda satu sama lain, dari yang paling gampang dimulai.
 - Tiap langkah konkret, bisa dicek udah dikerjain atau belum, dan bisa diulang rutin. Bukan nasihat umum kayak "lebih rajin" atau "tetap semangat".
 - judul: diawali kata kerja, bahasa Indonesia santai, maksimal 60 huruf, tanpa emoji dan tanpa titik di akhir.
 - freq: "d" kalau dikerjain tiap hari, "w" kalau sekali sepekan, "m" kalau sekali sebulan. Jangan semuanya harian, pilih yang masuk akal.
@@ -49,11 +49,11 @@ export async function saran(app,{aspek,sekarang,mimpi}){
     let teks;
     try{
       const m=getGenerativeModel(ai,{model,systemInstruction:ATURAN,
-        generationConfig:{responseMimeType:'application/json',responseSchema:BENTUK,temperature:0.8}},{timeout:30000});
+        generationConfig:{responseMimeType:'application/json',responseSchema:BENTUK,temperature:0.8}},{timeout:15000});
       teks=(await m.generateContent(isi)).response.text();
     }catch(e){
       const s=status(e);
-      if(e?.name==='AbortError')throw gagal('lama',e);
+      if(e?.name==='AbortError'){akhir=gagal('lama',e);continue}
       if(e?.code==='response-error')throw gagal('ditolak',e);
       if(s===401||s===403||e?.code==='api-not-enabled')throw gagal('izin',e);
       akhir=gagal(s===429?'kuota':s>=500?'sibuk':s?'gagal':navigator.onLine?'gagal':'offline',e);

@@ -296,7 +296,7 @@ function finishTimer(){
 function openModal(html){$('#sheet').innerHTML=html;$('#modal').classList.add('open');setTimeout(()=>$('#sheet').querySelector('input,select,textarea')?.focus(),30)}
 function closeModal(){sarSeq++;$('#modal').classList.remove('open');$('#sheet').innerHTML=''}
 /* ---------- saran langkah dari AI ---------- */
-let sarSeq=0,sarHasil=[];
+let sarSeq=0,sarHasil=[],sarStok={kunci:'',antre:[],lihat:[]};// stok: saran yang belum ditampilin, biar "Cari lagi" nggak ngulang dan hemat jatah
 const kata=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>2);
 const samar=t=>kata(t).length<2||kata(t).join('').length<6;
 function mirip(a,b){
@@ -316,12 +316,16 @@ const sarKaki=`<p class="mute ainote">Saran AI bisa meleset, pilih yang masuk ak
 function sarPesan(a,judul,isi,ulang){
   openModal(`<h3 style="margin:0 0 6px">${esc(judul)}</h3><p style="margin:0 0 14px">${esc(isi)}</p><div class="row" style="flex-wrap:wrap">${ulang?`<button class="btn pri" data-act="saran" data-id="${esc(a.id)}">Coba lagi</button>`:''}<button class="btn" data-act="close">Tutup</button></div>`);
 }
-async function saranin(aid){
+async function saranin(aid,lagi){
   const a=asp(aid),owner=S.prof;
   if(!ready('goals')||!ready('items'))return;
   const g=S.goals[owner+'_'+aid]||{},now=String(g.now||'').trim(),want=String(g.want||'').trim();
   const kur=[samar(now)&&'Kondisi sekarang',samar(want)&&'Kondisi diinginkan'].filter(Boolean);
   if(kur.length){sarPesan(a,'Ceritain dikit lagi ya',`${kur.join(' dan ')} masih kependekan buat dikasih saran. Tulis satu kalimat aja, misalnya "Baru olahraga kalau inget" terus "Rutin olahraga tiga kali sepekan".`);return}
+  const kunci=JSON.stringify([owner,aid,now,want]);if(!lagi||sarStok.kunci!==kunci)sarStok={kunci,antre:[],lihat:[]};
+  const pilih=lagi?[...document.querySelectorAll('#fsar input:checked')].map(b=>({...sarHasil[+b.value],on:true})):[];
+  const ada=itemsOf(owner).filter(i=>i.aspect===aid).map(i=>i.title);
+  if(sarStok.antre.length>=3){sarTampil(a,owner,pilih);return}
   if(!navigator.onLine){sarPesan(a,'Belum bisa ngasih saran',SAR_ERR.offline,true);return}
   if(!USER?.suggest){sarPesan(a,'Belum bisa ngasih saran',SAR_ERR.gagal,true);return}
   openModal(`<h3 style="margin:0 0 6px">✨ ${esc(a.emoji+' '+a.name)}</h3><p role="status" style="margin:0 0 14px">Lagi nyari langkah yang pas…</p><button class="btn" data-act="close">Batal</button>`);
@@ -329,17 +333,23 @@ async function saranin(aid){
   try{r=await USER.suggest({aspek:a.name,sekarang:now.slice(0,600),mimpi:want.slice(0,600)})}
   catch(e){if(seq===sarSeq)sarPesan(a,'Belum bisa ngasih saran',SAR_ERR[e?.why]||(navigator.onLine?SAR_ERR.gagal:SAR_ERR.offline),true);return}
   if(seq!==sarSeq)return;
-  const ada=itemsOf(owner).filter(i=>i.aspect===aid).map(i=>i.title);sarHasil=[];
+  const semua=[];
   for(const x of Array.isArray(r?.langkah)?r.langkah:[]){
-    const title=String(x?.judul||'').trim().replace(/\.$/,'').slice(0,80);if(!title||sarHasil.length>=5)continue;
-    if([...ada,...sarHasil.map(h=>h.title)].some(t=>mirip(t,title)))continue;
-    sarHasil.push({title,freq:FREQ[x.freq]?x.freq:'w',why:String(x.alasan||'').trim().slice(0,140)});
+    const title=String(x?.judul||'').trim().replace(/\.$/,'').slice(0,80);if(!title)continue;
+    if([...ada,...semua.map(h=>h.title)].some(t=>mirip(t,title)))continue;
+    semua.push({title,freq:FREQ[x.freq]?x.freq:'w',why:String(x.alasan||'').trim().slice(0,140)});
   }
   if(r?.status==='kurang'){sarPesan(a,'Ceritain dikit lagi ya',String(r.pertanyaan||'').trim().slice(0,300)||'Isiannya masih terlalu umum. Coba tulis lebih jelas kondisi sekarang dan yang diinginkan.');return}
-  if(!sarHasil.length){sarPesan(a,'Belum ada saran baru',ada.length?'Sarannya mirip sama langkah yang udah lu punya. Coba lagi, atau tulis kondisinya lebih detail.':SAR_ERR.gagal,true);return}
+  if(!semua.length&&!sarStok.antre.length){sarPesan(a,'Belum ada saran baru',ada.length?'Sarannya mirip sama langkah yang udah lu punya. Coba lagi, atau tulis kondisinya lebih detail.':SAR_ERR.gagal,true);return}
+  const baru=semua.filter(h=>![...sarStok.lihat,...sarStok.antre.map(x=>x.title)].some(t=>mirip(t,h.title)));
+  if(baru.length||sarStok.antre.length)sarStok.antre.push(...baru);else sarStok={kunci,antre:semua.filter(h=>!pilih.some(p=>mirip(p.title,h.title))),lihat:[]};
+  sarTampil(a,owner,pilih);
+}
+function sarTampil(a,owner,pilih){
+  const aid=a.id,muncul=sarStok.antre.splice(0,5);sarStok.lihat.push(...muncul.map(h=>h.title));sarHasil=[...pilih,...muncul];
   openModal(`<h3 style="margin:0 0 4px">✨ Saran buat ${esc(a.name)}</h3><p class="mute" style="margin:0 0 8px">Centang yang cocok. Yang nggak dicentang nggak disimpen.</p>
-   <form id="fsar" data-asp="${esc(aid)}" data-owner="${owner}">${sarHasil.map((h,i)=>`<label class="sar"><input type="checkbox" value="${i}"><span class="t"><b>${esc(h.title)}</b>${h.why?`<small>${esc(h.why)}</small>`:''}</span><span class="tag">${FREQ[h.freq]}</span></label>`).join('')}
-   <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn pri" type="submit" id="sargo" disabled>Tambahin</button><button class="btn" type="button" data-act="saran" data-id="${esc(aid)}">Cari lagi</button><button class="btn" type="button" data-act="close">Batal</button></div></form>${sarKaki}`);
+   <form id="fsar" data-asp="${esc(aid)}" data-owner="${owner}">${sarHasil.map((h,i)=>`<label class="sar"><input type="checkbox" value="${i}"${h.on?' checked':''}><span class="t"><b>${esc(h.title)}</b>${h.why?`<small>${esc(h.why)}</small>`:''}</span><span class="tag">${FREQ[h.freq]}</span></label>`).join('')}
+   <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn pri" type="submit" id="sargo"${pilih.length?'':' disabled'}>${pilih.length?`Tambahin ${pilih.length} langkah`:'Tambahin'}</button><button class="btn" type="button" data-act="saranlagi" data-id="${esc(aid)}">Cari lagi</button><button class="btn" type="button" data-act="close">Batal</button></div></form>${sarKaki}`);
 }
 document.addEventListener('change',e=>{
   const f=e.target.closest?.('#fsar');if(!f)return;
@@ -449,6 +459,7 @@ document.addEventListener('click',e=>{
       if(b.dataset.sure){if(!ready('items'))return;delete S.items[id];del('items/'+id);closeModal();render();toast('Dihapus')}
       else{b.dataset.sure=1;b.textContent='Yakin? Ketuk lagi'}break;
     case 'saran':saranin(id);break;
+    case 'saranlagi':saranin(id,true);break;
     case 'easp':aspModal(aspects().find(a=>a.id===id));break;
     case 'addasp':aspModal(null);break;
     case 'delasp':{const x=$('#fa-del');if(x){x.hidden=false;x.scrollIntoView?.({block:'nearest'})}break}
@@ -473,7 +484,7 @@ if(TABS.some(t=>t.id===location.hash.slice(1)))S.tab=location.hash.slice(1);
 render();
 
 /* ---------- versi baru ---------- */
-const VERSI='3 · 24 Des 2026';
+const VERSI='4 · 24 Des 2026';
 if('serviceWorker' in navigator){
   let ada=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!ada){ada=true;return}const b=$('#upd');if(b)b.hidden=false});
