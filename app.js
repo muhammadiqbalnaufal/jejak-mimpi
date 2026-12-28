@@ -26,6 +26,9 @@ const DEF=[
  {id:'sosial',name:'Sosial',emoji:'🤝',color:'#2a9bb8'},
  {id:'bisnis',name:'Bisnis',emoji:'💼',color:'#5b6b7a'}];
 const FREQ={d:'Tiap hari',w:'1x sepekan',m:'1x sebulan'};
+// Jam pengingat (opsional), bentuknya "05:30". Bunyinya dari Google Calendar, diisi skrip Jembatan Jejak Mimpi.
+const jamOk=j=>/^([01]\d|2[0-3]):[0-5]\d$/.test(j||'');
+const jamTx=it=>it.type!=='bad'&&jamOk(it.jam)?' · ⏰ '+it.jam.replace(':','.'):'';
 // Nama dan emoji buat jenis "step". Mau ganti sebutan, cukup dua baris ini; nilai "step" di data jangan diubah.
 const NAMA='To-do',IKON='📝';
 const nm=NAMA.toLowerCase();
@@ -155,7 +158,7 @@ function itemRow(it,k){
   let tag=`<span class="tag">${FREQ[f]}</span>`,done=on;
   if(!on&&f!=='d'){const pd=periodDone(it,k);if(pd){done=true;tag=`<span class="tag okt">Udah ${f==='w'?'pekan':'bulan'} ini ✓</span>`}}
   return `<div class="item ${done?'done':''}"><button class="chk ${on?'on':''}" style="--c:${a.color}" data-act="tog" data-id="${esc(it.id)}" data-k="${k}" aria-pressed="${on}" aria-label="Centang ${esc(it.title)}">${on?'✓':''}</button>
-   <div class="t"><span>${esc(it.title)}</span><small>${a.emoji} ${esc(a.name)}</small></div>${tag}</div>`;
+   <div class="t"><span>${esc(it.title)}</span><small>${a.emoji} ${esc(a.name)}${jamTx(it)}</small></div>${tag}</div>`;
 }
 
 function vToday(){
@@ -204,7 +207,7 @@ function vDreams(){
       const gk=esc(S.prof+'_'+a.id);
       html+=`<div class="abody"><div class="two-col"><div><label for="gn-${gk}">Kondisi sekarang</label><textarea id="gn-${gk}" data-goal="${gk}" data-f="now" data-a="${esc(a.id)}" placeholder="Posisi lu sekarang di aspek ini">${esc(g.now)}</textarea></div>
        <div><label for="gw-${gk}">Kondisi diinginkan</label><textarea id="gw-${gk}" data-goal="${gk}" data-f="want" data-a="${esc(a.id)}" placeholder="Mimpinya mau kayak gimana">${esc(g.want)}</textarea></div></div>
-       <div class="sec">${NAMA} & habit</div>${its.length?its.map(i=>`<div class="item"><span class="emo" style="width:34px;height:34px;font-size:16px">${TICON[i.type]||IKON}</span><div class="t"><span>${esc(i.title)}</span><small>${TYPE[i.type]||NAMA}${i.type==='bad'?'':' · '+FREQ[i.freq||'d']}</small></div><button class="btn" data-act="edit" data-id="${esc(i.id)}">Ubah</button></div>`).join(''):`<p class="mute">Belum ada ${nm} buat aspek ini.</p>`}
+       <div class="sec">${NAMA} & habit</div>${its.length?its.map(i=>`<div class="item"><span class="emo" style="width:34px;height:34px;font-size:16px">${TICON[i.type]||IKON}</span><div class="t"><span>${esc(i.title)}</span><small>${TYPE[i.type]||NAMA}${i.type==='bad'?'':' · '+FREQ[i.freq||'d']}${jamTx(i)}</small></div><button class="btn" data-act="edit" data-id="${esc(i.id)}">Ubah</button></div>`).join(''):`<p class="mute">Belum ada ${nm} buat aspek ini.</p>`}
        <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" data-act="add" data-type="step" data-asp="${esc(a.id)}">+ ${NAMA}</button><button class="btn" data-act="saran" data-id="${esc(a.id)}">✨ Saranin ${nm}</button><button class="btn" data-act="easp" data-id="${esc(a.id)}">✎ Ubah nama/emoji</button></div>
        <p class="mute ainote">✨ Pas dipencet, nama aspek dan dua tulisan di atas dikirim ke AI Google. Isinya bisa dibaca peninjau Google dan dipakai buat ngembangin produk mereka, jadi jangan tulis data pribadi atau hal sensitif.</p></div>`;
     }
@@ -225,7 +228,7 @@ function heatmap(it){
 function vHabits(){
   const good=itemsOf(S.prof,['good']),bad=itemsOf(S.prof,['bad']),tk=today();
   const card=it=>{const a=asp(it.aspect),s=streak(it),on=doneOn(it,tk);
-    return `<div class="card"><div class="row between"><div class="row"><span class="emo" style="--c:${a.color}">${esc(a.emoji)}</span><div><b>${esc(it.title)}</b><div class="mute">${it.type==='bad'?'Habit buruk':FREQ[it.freq||'d']} · ${esc(a.name)}</div></div></div>
+    return `<div class="card"><div class="row between"><div class="row"><span class="emo" style="--c:${a.color}">${esc(a.emoji)}</span><div><b>${esc(it.title)}</b><div class="mute">${it.type==='bad'?'Habit buruk':FREQ[it.freq||'d']} · ${esc(a.name)}${jamTx(it)}</div></div></div>
      <button class="chk ${it.type==='bad'?'slip':''} ${on?'on':''}" style="--c:${a.color}" data-act="tog" data-id="${esc(it.id)}" data-k="${tk}" aria-pressed="${on}" aria-label="${it.type==='bad'?'Kepleset hari ini':'Selesai hari ini'}">${on?(it.type==='bad'?'✕':'✓'):''}</button></div>
      <div class="row" style="margin:12px 0 8px;gap:8px;align-items:baseline"><span class="streak">${s.n}</span><span class="mute">${s.u}</span><span style="flex:1"></span><button class="btn" data-act="edit" data-id="${esc(it.id)}">Ubah</button></div>${heatmap(it)}
      <div class="mute" style="font-size:12px;margin-top:4px">18 pekan terakhir, Senin di atas. Ketuk kotak buat ngisi hari yang kelewat.</div></div>`};
@@ -377,9 +380,17 @@ function itemModal(it,preset={}){
    <label for="fi-t">Nama</label><input type="text" id="fi-t" required maxlength="80" value="${esc(x.title)}" placeholder="Contoh: Tilawah 1 halaman">
    <label for="fi-y">Jenis</label><select id="fi-y">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}" ${x.type===k?'selected':''}>${v}</option>`).join('')}</select>
    <label for="fi-a">Aspek</label><select id="fi-a">${aspects().map(a=>`<option value="${esc(a.id)}" ${x.aspect===a.id?'selected':''}>${esc(a.emoji+' '+a.name)}</option>`).join('')}</select>
-   <div id="fi-fw"><label for="fi-f">Frekuensi</label><select id="fi-f">${Object.entries(FREQ).map(([k,v])=>`<option value="${k}" ${(x.freq||'d')===k?'selected':''}>${v}</option>`).join('')}</select></div>
+   <div id="fi-fw"><label for="fi-f">Frekuensi</label><select id="fi-f">${Object.entries(FREQ).map(([k,v])=>`<option value="${k}" ${(x.freq||'d')===k?'selected':''}>${v}</option>`).join('')}</select>
+   <label for="fi-j">Jam pengingat</label><div class="row"><input type="time" id="fi-j" value="${jamOk(x.jam)?x.jam:''}" aria-describedby="fi-jh"><button class="btn" type="button" id="fi-jx" style="flex:none">Kosongin</button></div>
+   <p class="mute" id="fi-jh" style="margin:6px 0 0"></p></div>
    <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn pri" type="submit">Simpan</button><button class="btn" type="button" data-act="close">Batal</button>${it?`<span style="flex:1"></span><button class="btn danger" type="button" data-act="delitem" data-id="${esc(it.id)}">Hapus</button>`:''}</div></form>`);
-  const sync=()=>{$('#fi-fw').hidden=$('#fi-y').value==='bad'};$('#fi-y').onchange=sync;sync();
+  const sync=()=>{
+    $('#fi-fw').hidden=$('#fi-y').value==='bad';
+    const f=$('#fi-f').value,j=$('#fi-j').value,hari=f==='w'?' tiap Ahad':f==='m'?' di hari terakhir bulan':'';$('#fi-jx').hidden=!j;
+    $('#fi-jh').textContent=$('#fi-a').value==='intim'?'Aspek ini nggak pernah dikirim ke kalender, jadi nggak ada pengingatnya.'
+      :j?`HP bunyi jam ${j.replace(':','.')}${hari} kalau belum dicentang.`:`Jamnya bebas? Kosongin aja, nanti diingetin${hari} jam 20.30.`};
+  $('#fi-jx').onclick=()=>{$('#fi-j').value='';sync();$('#fi-j').focus()};
+  for(const q of ['#fi-y','#fi-a','#fi-f','#fi-j'])$(q).onchange=sync;$('#fi-j').oninput=sync;sync();
 }
 function aspModal(a){
   const x=a||{id:'',name:'',emoji:'⭐',color:COLORS[aspects().length%COLORS.length]};
@@ -414,6 +425,7 @@ document.addEventListener('submit',e=>{
     const tk=today(),type=$('#fi-y').value;
     const it={id,owner:old?old.owner:S.prof,type,aspect:$('#fi-a').value,title,freq:type==='bad'?'d':$('#fi-f').value,
       created:old?.created||(S.day<tk?S.day:tk),order:old?.order||Date.now()};
+    const jam=$('#fi-j').value;if(type!=='bad'&&jamOk(jam))it.jam=jam;
     S.items[id]=it;save('items/'+id,it);closeModal();render();toast('Kesimpen ✓');
   }
   if(f.id==='fsar'){
@@ -498,7 +510,7 @@ if(TABS.some(t=>t.id===location.hash.slice(1)))S.tab=location.hash.slice(1);
 render();
 
 /* ---------- versi baru ---------- */
-const VERSI='5 · 24 Des 2026';
+const VERSI='6 · 28 Des 2026';
 if('serviceWorker' in navigator){
   let ada=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!ada){ada=true;return}const b=$('#upd');if(b)b.hidden=false});
