@@ -1,0 +1,33 @@
+/* Tambahan tampilan versi Bale dan Salsa. Warnanya ikut suasana dari gaya.css. */
+.belah:has(button:nth-child(3)){grid-template-columns:repeat(3,1fr);max-width:360px}
+.asp{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none;background:color-mix(in srgb,var(--c) 18%,var(--isian))}
+#layar .daftar .teks small+small{margin-top:1px}
+.habit.lepas{--w:#b5533c}
+:root[data-gaya=malam] .habit.lepas{--w:#e39a82}
+span.habit{cursor:default}
+.petak{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto;padding:3px 3px 6px;justify-content:start}
+.petak button{width:15px;height:15px;border-radius:4px;background:var(--garis)}
+.petak .ok{background:var(--w)}
+.petak .lepas{background:#c4644c}
+.petak .pra{opacity:.45}
+.petak .ini{outline:2px solid var(--ink);outline-offset:1px}
+.petak button:disabled{opacity:.18;cursor:default}
+.tren{display:flex;align-items:flex-end;gap:3px;height:120px}
+.tren i{flex:1;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--w) 62%,transparent)}
+.tren .ini{background:var(--w)}
+.tren .kosong{background:var(--garis)}
+.maju svg{transform:scaleX(-1)}
+.ikon:disabled{opacity:.3;cursor:default}
+.aspekbar{display:grid;gap:5px;font-size:14.5px}
+.aspekbar p{display:flex;justify-content:space-between;gap:12px}
+.aspekbar span:nth-child(2){color:var(--redup);font-variant-numeric:tabular-nums}
+.aspekbar div{height:9px;border-radius:9px;background:var(--garis);overflow:hidden}
+.aspekbar i{display:block;height:100%;border-radius:9px;background:var(--c)}
+.warna{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.warna button{height:44px;border-radius:12px;border:3px solid transparent}
+.warna button[aria-pressed=true]{border-color:var(--ink)}
+.fokus{display:grid;place-items:center;padding:6px 0}
+.cincin{--p:0;width:min(64vw,230px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--tombol) calc(var(--p)*1%),var(--garis) 0)}
+.cincin div{width:86%;aspect-ratio:1;border-radius:50%;background:var(--isian);display:grid;place-items:center;font-size:46px;font-weight:600;font-variant-numeric:tabular-nums}
+.tengah{text-align:center}
+#versi-baru{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:8;white-space:nowrap;box-shadow:var(--teduh)}

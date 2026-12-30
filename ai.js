@@ -15,7 +15,7 @@ Aturan langkah:
 - Tiap langkah konkret, bisa dicek udah dikerjain atau belum, dan bisa diulang rutin. Bukan nasihat umum kayak "lebih rajin" atau "tetap semangat".
 - judul: diawali kata kerja, bahasa Indonesia santai, maksimal 60 huruf, tanpa emoji dan tanpa titik di akhir.
 - freq: "d" kalau dikerjain tiap hari, "w" kalau sekali sepekan, "m" kalau sekali sebulan. Jangan semuanya harian, pilih yang masuk akal.
-- alasan: satu kalimat pendek dan santai, maksimal 90 huruf, soal kenapa langkah itu nyambung ke isian mereka. Sapa pakai "lu" kalau perlu.
+- alasan: satu kalimat pendek dan santai, maksimal 90 huruf, soal kenapa langkah itu nyambung ke isian mereka. Sapa pakai "kamu" kalau perlu.
 - Sesuaikan sama isian. Jangan ngarang fakta, angka, atau nama yang nggak mereka tulis.
 
 Kalau isiannya huruf acak, cuma satu dua kata yang nggak jelas, atau terlalu umum buat dikasih langkah, isi status "kurang", langkah kosong, dan pertanyaan berisi satu pertanyaan santai yang bantu mereka nulis lebih jelas.
@@ -48,7 +48,7 @@ export async function saran(app,{istilah='langkah',aspek,sekarang,mimpi}){
   for(const model of MODELS){
     let teks;
     try{
-      const m=getGenerativeModel(ai,{model,systemInstruction:ATURAN+`\n- alasan langsung nyebut manfaatnya, misalnya "Biar lu makin luwes ngobrol." Jangan dibuka dengan "Langkah ini" atau "${istilah} ini".\n- Di alasan dan pertanyaan jangan pakai kata "langkah". Kalau memang perlu nyebut, pakai "${istilah}".`,
+      const m=getGenerativeModel(ai,{model,systemInstruction:ATURAN+`\n- alasan langsung nyebut manfaatnya, misalnya "Biar kamu makin luwes ngobrol." Jangan dibuka dengan "Langkah ini" atau "${istilah} ini".\n- Di alasan dan pertanyaan jangan pakai kata "langkah". Kalau memang perlu nyebut, pakai "${istilah}".`,
         generationConfig:{responseMimeType:'application/json',responseSchema:BENTUK,temperature:0.8}},{timeout:15000});
       teks=(await m.generateContent(isi)).response.text();
     }catch(e){
