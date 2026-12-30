@@ -3,7 +3,7 @@
 // habit yang mau ditinggalin, fokus, jejak 18 pekan, tren bulanan, catatan evaluasi, saran AI, cadangan.
 {
   const PB = PETA_BERDUA, FREQ = { d: 'Tiap hari', w: '1x sepekan', m: '1x sebulan' };
-  Object.assign(ISI.APP, { versi: 'berdua-1' });
+  Object.assign(ISI.APP, { versi: 'berdua-2' });
   Object.assign(ISI.MAKS, { sendiri: 40, bareng: 20, visi: 12 });
   ISI.KUNCI = 'eou-berdua-contoh-v1'; ISI.cumaGoogle = true;
   ISI.PAKET[0].aspek = 'spirit'; ISI.PAKET[1].aspek = 'sosial';
@@ -133,7 +133,7 @@
       return `<div class="kolom"><div>
         <section class="seksi"><h2>Gaya</h2><p class="redup">Cuma ganti punyamu. ${p} bisa pilih sendiri.</p>${C.pilihGaya()}</section>
         <section class="seksi"><h2>Pengingat</h2><p class="redup">Udah jalan sendiri lewat Google Kalender, jadi nggak perlu dipasang lagi. Jamnya diatur di tiap habit. Yang jamnya kosong diingetin jam 20.30.</p></section>
-        <section class="seksi"><h2>Punya ${p}</h2><p class="redup">Kalian saling bisa lihat dan ngisi, kayak di Jejak Mimpi. Yang ditandai "cuma aku" nggak kelihatan.</p><button class="tombol" id="lihat-dia" data-k="lihatPasangan">Buka punya ${p}</button></section></div>
+        <section class="seksi"><h2>Punya ${p}</h2><p class="redup">Kalian saling bisa lihat dan ngisi. Yang ditandai "cuma aku" nggak kelihatan.</p><button class="tombol" id="lihat-dia" data-k="lihatPasangan">Buka punya ${p}</button></section></div>
       <div><section class="seksi"><h2>Paket siap pakai</h2>${C.daftarPaket()}</section>
         ${C.awan() ? `<section class="seksi"><h2>Data</h2><p class="redup">Cadangannya satu file. Habit "cuma aku" sama jawaban yang belum kebuka nggak ikut.</p><button class="tombol" id="cadangan" data-k="cadangan">Simpan cadangan</button><button class="tombol polos" id="impor" data-k="impor">Impor cadangan</button></section>
         <section class="seksi"><h2>Akun</h2><p class="redup">Masuk pakai ${esc(a.email)}, sebagai ${esc(nama(pemilik()))}.</p><button class="tombol" id="keluar" data-k="keluar">Keluar</button><button class="tombol polos" id="ganti-sisi" data-k="gantiSisi">Aku bukan ${esc(nama(pemilik()))}</button></section>`
@@ -207,7 +207,7 @@
       saran: l => [`Saran buat ${asp(l.id).name}`, l.pesan ? `<p>${esc(l.pesan)}</p>${l.ulangi ? `<button class="tombol utama" id="sr-ulang" data-k="saran" data-id="${esc(l.id)}">Coba lagi</button>` : `<button class="tombol utama" id="sr-isi" data-k="tujuan" data-id="${esc(l.id)}">Isi dulu</button>`}`
         : !l.hasil ? '<p class="redup" role="status">Lagi nyari yang pas…</p>' : `<p class="redup">Centang yang cocok. Yang nggak dicentang nggak disimpan.</p><div>${l.hasil.map((x, i) => C.centangan(`sr-${i}`, `<b>${esc(x.teks)}</b><br><span class="redup">${FREQ[x.freq]}${x.alasan ? `. ${esc(x.alasan)}` : ''}</span>`, false)).join('')}</div>${gagal()}<button class="tombol utama" id="sr-pakai" data-k="pakaiSaran">Tambahin yang dicentang</button><button class="tombol" id="sr-lagi" data-k="saranLagi" data-id="${esc(l.id)}">Cari lagi</button>
         <p class="redup">Saran AI bisa meleset, pilih yang masuk akal buat kamu. Dilindungi reCAPTCHA, berlaku <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Kebijakan Privasi</a> dan <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Ketentuan</a> Google.</p>`],
-      impor: l => ['Impor cadangan', l.isi ? `<p>Ada ${l.isi.length} data di file ini. Yang namanya sama bakal ketimpa.</p>${gagal()}<button class="tombol utama" id="im-ya" data-k="imporYa" ${l.sibuk ? 'disabled' : ''}>${l.sibuk ? 'Lagi diimpor…' : 'Ya, impor'}</button><button class="tombol polos" id="im-batal" data-k="tutup">Nggak jadi</button>` : `<p>Pilih file cadangan Era of Us atau Jejak Mimpi.</p><label class="isian">File<input type="file" id="im-file" accept=".json,application/json"></label>${gagal()}`]
+      impor: l => ['Impor cadangan', l.isi ? `<p>Ada ${l.isi.length} data di file ini. Yang namanya sama bakal ketimpa.</p>${gagal()}<button class="tombol utama" id="im-ya" data-k="imporYa" ${l.sibuk ? 'disabled' : ''}>${l.sibuk ? 'Lagi diimpor…' : 'Ya, impor'}</button><button class="tombol polos" id="im-batal" data-k="tutup">Nggak jadi</button>` : `<p>Pilih file cadangan Era of Us.</p><label class="isian">File<input type="file" id="im-file" accept=".json,application/json"></label>${gagal()}`]
     };
 
     // ---------- Tombol ----------
@@ -284,7 +284,7 @@
     };
     document.addEventListener('change', async e => {
       if (e.target.id === 'fk-aspek') FOKUS.aspek = e.target.value;
-      if (e.target.id === 'im-file' && e.target.files[0]) { const l = ui.lembar; try { l.isi = C.awan().bacaCadangan(await e.target.files[0].text()); l.gagal = ''; } catch { l.gagal = 'File ini bukan cadangan Era of Us atau Jejak Mimpi.'; } if (ui.lembar === l) C.gambar(); }
+      if (e.target.id === 'im-file' && e.target.files[0]) { const l = ui.lembar; try { l.isi = C.awan().bacaCadangan(await e.target.files[0].text()); l.gagal = ''; } catch { l.gagal = 'File ini bukan cadangan Era of Us.'; } if (ui.lembar === l) C.gambar(); }
     });
 
     return {

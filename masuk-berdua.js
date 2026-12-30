@@ -16,7 +16,7 @@ export const gerbangBerdua = ({ A, auth, F, fs, buatAwan, X, P, EoU, saran, dok 
 
   const layarDepan = () => { kepala(); layar.innerHTML = EoU.layarDepan({ dalamAplikasi, cumaGoogle: true }); };
   const layarSiapa = () => pasang(`<h2>Ini HP siapa?</h2><p>Dipilih sekali aja, biar habit yang kebuka punya kamu.</p>${GAGAL}<button class="tombol utama" id="m-a" data-m="pilihA">Bale</button><button class="tombol utama" id="m-b" data-m="pilihB">Salsa</button>${LAIN}`);
-  const layarDitolak = () => pasang(`<h2>Akun ini belum diizinin</h2><p>${esc(auth.currentUser?.email)} nggak ada di daftar akun kalian. Coba masuk pakai akun Google yang biasa dipakai di Jejak Mimpi.</p>${LAIN.replace('polos', 'utama')}`);
+  const layarDitolak = () => pasang(`<h2>Akun ini belum diizinin</h2><p>${esc(auth.currentUser?.email)} nggak ada di daftar akun kalian. Coba masuk pakai akun Google yang biasa dipakai di sini.</p>${LAIN.replace('polos', 'utama')}`);
   const layarPutus = t => pasang(`<h2>Belum bisa kebuka</h2><p>${esc(t || 'Datanya nggak kejangkau. Cek internet, terus coba lagi.')}</p><button class="tombol utama" data-m="ulang" id="m-ulang">Coba lagi</button>${LAIN}`);
 
   // Salinan data di HP sengaja nggak dibuang pas keluar: aplikasi lama di alamat ini pakai simpanan yang sama.

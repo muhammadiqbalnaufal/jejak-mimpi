@@ -1,5 +1,5 @@
 // Naikkan V tiap kali file aplikasi diganti (samain sama ISI.APP.versi di tambahan.js), biar HP ngambil yang baru.
-const V = 'eou-berdua-1', SETELAN = './config.js', VENDOR = './vendor/';
+const V = 'eou-berdua-2', SETELAN = './config.js', VENDOR = './vendor/';
 const ISI = ['./', './index.html', './isi.js', './inti.js', './peta.js', './peta-berdua.js', './tambahan.js', './app.js', './nyala-berdua.js', './awan-berdua.js', './masuk-berdua.js', './ai.js', './gaya.css', './tambahan.css', './manifest.webmanifest',
   './padang-pagi.webp', './padang-senja.webp', './padang-malam.webp', './ikon/ikon-192.png', './ikon/ikon-512.png', './ikon/maskable-512.png', './ikon/apple-touch-icon.png',
   SETELAN, ...['app', 'auth', 'firestore', 'ai', 'app-check'].map(n => `${VENDOR}firebase-${n}.js`)];
